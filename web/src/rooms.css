@@ -1,0 +1,132 @@
+.join-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#join-code-input { width: 170px; text-transform: uppercase; font-family: var(--mono); letter-spacing: .08em; }
+
+.room-list { display: grid; gap: 10px; }
+.room-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--well);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+}
+.room-row-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.room-row-info strong { font-size: 16px; }
+.room-row-meta { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.room-empty { color: var(--muted); font-size: 14px; padding: 8px 2px; }
+
+.lobby-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    flex-wrap: wrap;
+}
+.lobby-players { display: flex; flex-wrap: wrap; gap: 8px; }
+.player-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+.player-pill.host::before { content: "★"; color: var(--warn); }
+.player-pill.spectator { opacity: .7; border-style: dashed; }
+.pill-kick {
+    background: transparent;
+    border: 0;
+    color: var(--danger);
+    padding: 0 2px;
+    font-size: 14px;
+    line-height: 1;
+}
+.lobby-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lobby-note { font-size: 13px; }
+
+.side-opponents { width: min(320px, 100%); flex: 1 1 280px; max-width: 420px; }
+.opponents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+}
+.opp-card {
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: border-color 120ms ease;
+}
+.opp-card:hover { border-color: var(--tint); }
+.opp-card.targeted { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.opp-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    gap: 4px;
+}
+.opp-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opp-stats { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+.chat-panel { padding: 12px; margin-bottom: 0; display: flex; flex-direction: column; gap: 8px; }
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 150px;
+    overflow-y: auto;
+    font-size: 12px;
+}
+.chat-line { overflow-wrap: anywhere; }
+.chat-line.system { color: var(--muted); font-style: italic; }
+.chat-line strong { color: var(--tint); margin-right: 5px; }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input { flex: 1; min-width: 0; min-height: 34px; padding: 4px 9px; font-size: 13px; }
+
+.segmented {
+    display: inline-flex;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+}
+.seg-btn {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.seg-btn.active { background: var(--accent); color: #19210b; }
+
+.leaderboard-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
+.leaderboard-filters select { max-width: 100%; }
+.leaderboard-filters label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+.lb-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lb-table th, .lb-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--hairline); }
+.lb-table th { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.lb-table td { font-family: var(--mono); }
+.lb-table td:nth-child(2) { font-family: inherit; font-weight: 600; }
+.lb-table tr:last-child td { border-bottom: 0; }
+
+.invite-url-row { display: flex; gap: 8px; margin: 10px 0 12px; }
+.invite-url-row input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; }
+.preset-btns { display: flex; gap: 6px; }

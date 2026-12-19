@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TetraGrid — онлайн-тетрис</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="frame bar-inner">
+            <a class="wordmark" href="/" id="nav-home">
+                <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                TetraGrid
+            </a>
+            <nav class="topnav" aria-label="Разделы">
+                <button type="button" class="nav-link" data-view="home">Главная</button>
+                <button type="button" class="nav-link" data-view="rooms">Комнаты</button>
+                <button type="button" class="nav-link" data-view="leaderboard">Рекорды</button>
+            </nav>
+            <div class="bar-right">
+                <button type="button" class="nick-chip" id="nick-button" title="Профиль и настройки">
+                    <span id="nick-label">Игрок</span>
+                </button>
+                <span class="status" id="status" data-state="local"><i></i><span id="status-text"></span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="frame">
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view home-view">
+            <div class="home-top">
+                <div class="home-hero">
+                    <p class="eyebrow">ОНЛАЙН-ТЕТРИС · SRS+</p>
+                    <h1>TetraGrid</h1>
+                    <p class="lead">Быстрый тетрис с T-Spin, Back-to-Back, DAS/ARR/SDF-управлением и живыми дуэлями по ссылке.</p>
+                    <div class="hero-actions">
+                        <button type="button" class="button primary" id="home-create-room">Создать комнату</button>
+                        <button type="button" class="button secondary" id="home-quick-sprint">40L Спринт</button>
+                    </div>
+                </div>
+                <section class="panel rooms-preview" aria-labelledby="home-rooms-title">
+                    <div class="panel-head">
+                        <h2 id="home-rooms-title">Активные комнаты</h2>
+                        <button type="button" class="button secondary compact" id="home-refresh-rooms">Обновить</button>
+                    </div>
+                    <div id="home-rooms-list" class="room-list"></div>
+                </section>
+            </div>
+
+            <div class="home-section">
+                <div class="section-label">
+                    <span>Мультиплеер и бот</span>
+                    <span class="section-meta">Онлайн-комнаты и ИИ</span>
+                </div>
+                <div class="mode-grid grid-2">
+                    <button type="button" class="mode-card accent-card" id="card-multiplayer">
+                        <span class="mode-kicker">ОНЛАЙН · VERSUS И ПЕСОК</span>
+                        <strong>Онлайн-комнаты</strong>
+                        <p>Свои правила, мусор, наблюдатели, чат и вход по коду или ссылке.</p>
+                    </button>
+                    <div class="mode-tile accent-card">
+                        <button type="button" class="mode-card" id="card-bot">
+                            <span class="mode-kicker">ОФЛАЙН · VERSUS</span>
+                            <strong>Дуэль с ботом</strong>
+                            <p>Сразитесь 1v1 с ИИ-соперником с обменом мусором.</p>
+                        </button>
+                        <div class="tile-controls">
+                            <div class="segmented" id="bot-diff-group" role="group" aria-label="Сложность бота">
+                                <button type="button" class="seg-btn" data-bot="easy">Новичок</button>
+                                <button type="button" class="seg-btn active" data-bot="normal">Любитель</button>
+                                <button type="button" class="seg-btn" data-bot="pro">Про</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-section">
+                <div class="section-label">
+                    <span>Режимы</span>
+                    <span class="section-meta">Соло и песок</span>
+                </div>
+                <div class="mode-grid grid-4">
+                    <button type="button" class="mode-card" data-mode="SPRINT40">
+                        <span class="mode-kicker">40 ЛИНИЙ</span>
+                        <strong>40L Спринт</strong>
+                        <p>Очистите 40 линий как можно быстрее.</p>
+                    </button>
+                    <button type="button" class="mode-card" data-mode="BLITZ">
+                        <span class="mode-kicker">2 МИНУТЫ</span>
+                        <strong>Блиц · 2 мин</strong>
+                        <p>Максимум очков за 2 минуты с ростом гравитации.</p>
+                    </button>
+                    <button type="button" class="mode-card" data-mode="ZEN">
+                        <span class="mode-kicker">БЕЗ ПОРАЖЕНИЯ</span>
+                        <strong>Дзен</strong>
+                        <p>Спокойная тренировка опенёров и T-Spin.</p>
+                    </button>
+                    <button type="button" class="mode-card sand-card" data-mode="SAND">
+                        <span class="mode-kicker">ПЕСОК · КЛАССИКА</span>
+                        <strong>Тетрис-песок</strong>
+                        <p>Соедините один цвет от левого края до правого.</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROOMS BROWSER VIEW -->
+        <section id="view-rooms" class="view" hidden>
+            <div class="intro">
+                <div>
+                    <p class="eyebrow">МУЛЬТИПЛЕЕР</p>
+                    <h1>Онлайн-комнаты</h1>
+                    <p class="lead">Создайте комнату со своими правилами или войдите по шестизначному коду.</p>
+                </div>
+                <form id="join-code-form" class="join-form">
+                    <input id="join-code-input" type="text" maxlength="6" placeholder="КОД (напр. AB3K9P)" autocomplete="off" spellcheck="false" aria-label="Код комнаты">
+                    <button type="submit" class="button secondary">Войти</button>
+                    <button type="button" class="button primary" id="rooms-create-button">Создать</button>
+                </form>
+            </div>
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Публичное лобби</h2>
+                    <button type="button" class="button secondary compact" id="rooms-refresh">Обновить</button>
+                </div>
+                <div id="rooms-list" class="room-list"></div>
+            </section>
+        </section>
+
+        <!-- LEADERBOARD VIEW -->
+        <section id="view-leaderboard" class="view" hidden>
+            <div class="intro">
+                <div>
+                    <p class="eyebrow">РЕЙТИНГ</p>
+                    <h1>Таблица рекордов</h1>
+                    <p class="lead">Лучшие результаты соло-забегов, сохранённые на сервере.</p>
+                </div>
+                <div class="leaderboard-filters">
+                    <select id="lb-mode-select" aria-label="Режим рекордов">
+                        <option value="SPRINT40">40L Спринт (время)</option>
+                        <option value="BLITZ">Блиц 2 мин (очки)</option>
+                        <option value="SAND">Тетрис-песок (очки)</option>
+                    </select>
+                    <button type="button" class="button secondary compact" id="lb-refresh">Обновить</button>
+                </div>
+            </div>
+            <section class="panel">
+                <div class="table-wrap">
+                    <table class="lb-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Игрок</th>
+                                <th id="lb-primary-col">Время</th>
+                                <th>Линии</th>
+                                <th>PPS</th>
+                                <th>APM</th>
+                                <th>Макс. комбо</th>
+                                <th>Дата</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lb-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <!-- GAME / ROOM ARENA VIEW -->
+        <section id="view-game" class="view" hidden>
+            <div class="game-head">
+                <div>
+                    <p class="eyebrow" id="game-context">СОЛО</p>
+                    <h1 id="game-title">40L Спринт</h1>
+                </div>
+                <div class="game-head-actions">
+                    <span id="room-code-badge" class="code-badge" hidden></span>
+                    <button type="button" class="button secondary compact" id="room-invite-btn" hidden>Пригласить</button>
+                    <button type="button" class="button secondary compact" id="room-rules-btn" hidden>Настройки комнаты</button>
+                    <button type="button" class="button secondary compact" id="game-retry-btn">Заново (R)</button>
+                    <button type="button" class="button secondary compact" id="game-exit-btn" aria-keyshortcuts="Escape" title="Удерживайте Esc 3 секунды, чтобы выйти">Выйти</button>
+                </div>
+            </div>
+
+
+            <!-- Room lobby bar -->
+            <div id="room-lobby-bar" class="panel lobby-bar" hidden>
+                <div class="lobby-players" id="lobby-players"></div>
+                <div class="lobby-actions">
+                    <span id="lobby-wait-note" class="muted lobby-note" hidden>Ожидание ведущего…</span>
+                    <button type="button" class="button secondary" id="toggle-spectate-btn">Наблюдать</button>
+                    <button type="button" class="button primary" id="start-match-btn" hidden>Начать матч</button>
+                </div>
+            </div>
+
+            <div class="arena" id="arena">
+                <!-- Left sidebar: Hold + stats -->
+                <aside class="side side-left">
+                    <div class="mini-panel">
+                        <span class="mini-label">HOLD</span>
+                        <canvas id="hold-canvas" width="96" height="58"></canvas>
+                    </div>
+                    <div class="stat-list">
+                        <div class="stat"><span id="stat-primary-label">ВРЕМЯ</span><strong id="stat-primary">0:00.00</strong></div>
+                        <div class="stat"><span id="stat-lines-label">ЛИНИИ</span><strong id="stat-lines">0 / 40</strong></div>
+                        <div class="stat"><span>ФИГУРЫ</span><strong id="stat-pieces">0</strong></div>
+                        <div class="stat"><span>PPS</span><strong id="stat-pps">0.00</strong></div>
+                        <div class="stat"><span>APM</span><strong id="stat-apm">0.0</strong></div>
+                        <div class="stat"><span>KPP</span><strong id="stat-kpp">0.00</strong></div>
+                        <div class="stat"><span>ОЧКИ</span><strong id="stat-score">0</strong></div>
+                    </div>
+                </aside>
+
+                <!-- Center board -->
+                <div class="board-wrap">
+                    <canvas id="board-canvas" width="318" height="600"></canvas>
+                    <div id="board-callout" class="board-callout" hidden></div>
+                    <div id="board-combo" class="board-combo" hidden></div>
+                    <div id="countdown-overlay" class="countdown-overlay" hidden>3</div>
+                    <div id="result-overlay" class="result-overlay" hidden>
+                        <p class="eyebrow" id="result-kicker">ГОТОВО</p>
+                        <h2 id="result-title">40L завершён!</h2>
+                        <p id="result-summary" class="result-summary"></p>
+                        <p id="result-feedback" class="result-feedback"></p>
+                        <div class="result-actions">
+                            <button type="button" class="button primary" id="result-retry">Ещё раз (R)</button>
+                            <button type="button" class="button secondary" id="result-close">Закрыть</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right sidebar: Next queue -->
+                <aside class="side side-right">
+                    <div class="mini-panel">
+                        <span class="mini-label">NEXT</span>
+                        <div class="next-list">
+                            <canvas class="next-canvas" width="96" height="58"></canvas>
+                            <canvas class="next-canvas" width="96" height="58"></canvas>
+                            <canvas class="next-canvas" width="96" height="58"></canvas>
+                            <canvas class="next-canvas" width="96" height="58"></canvas>
+                            <canvas class="next-canvas" width="96" height="58"></canvas>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Opponents + chat column (only in rooms) -->
+                <aside class="side side-opponents" id="room-side" hidden>
+                    <div class="opponents-grid" id="opponents-grid"></div>
+                    <div class="panel chat-panel">
+                        <div class="chat-messages" id="chat-messages"></div>
+                        <form id="chat-form" class="chat-form">
+                            <input id="chat-input" type="text" maxlength="180" placeholder="Сообщение в чат…" autocomplete="off">
+                            <button type="submit" class="button secondary compact">→</button>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+
+            <div id="touch-controls" class="touch-controls" aria-label="Сенсорное управление">
+                <div class="touch-row touch-top">
+                    <button type="button" class="touch-btn" data-action="hold" aria-label="Hold">HOLD</button>
+                    <button type="button" class="touch-btn" data-action="rotateCCW" aria-label="Поворот против часовой">↶</button>
+                    <button type="button" class="touch-btn" data-action="rotateCW" aria-label="Поворот по часовой">↷</button>
+                    <button type="button" class="touch-btn" data-action="rotate180" aria-label="Поворот на 180">180°</button>
+                </div>
+                <div class="touch-row touch-main">
+                    <button type="button" class="touch-btn touch-arrow" data-action="moveLeft" aria-label="Влево">←</button>
+                    <button type="button" class="touch-btn touch-arrow" data-action="softDrop" aria-label="Вниз">↓</button>
+                    <button type="button" class="touch-btn touch-arrow" data-action="moveRight" aria-label="Вправо">→</button>
+                    <button type="button" class="touch-btn touch-drop" data-action="hardDrop" aria-label="Мгновенный сброс">DROP</button>
+                </div>
+            </div>
+
+            <p class="keyboard-hint" id="keyboard-hint"></p>
+        </section>
+    </main>
+
+    <!-- CREATE ROOM DIALOG -->
+    <dialog id="create-room-dialog" class="modal">
+        <form id="create-room-form" method="dialog">
+            <h2 id="create-room-title">Создать комнату</h2>
+            <label>Название комнаты
+                <input id="room-name-input" type="text" maxlength="40" required value="Вечерний Versus">
+            </label>
+            <label>Режим игры
+                <select id="rule-mode">
+                    <option value="VERSUS">Классика Versus</option>
+                    <option value="SAND">Тетрис-песок</option>
+                </select>
+            </label>
+            <div class="form-grid">
+                <label>До побед (FT)
+                    <input id="rule-ft" type="number" min="1" max="21" value="3">
+                </label>
+                <label>Гравитация
+                    <input id="rule-gravity" type="number" min="0" max="20" step="0.1" value="1">
+                </label>
+                <label>Множ. мусора
+                    <input id="rule-garbage-mult" type="number" min="0" max="5" step="0.1" value="1">
+                </label>
+                <label>Лимит мусора
+                    <input id="rule-garbage-cap" type="number" min="1" max="40" value="8">
+                </label>
+                <label>Задержка фиксации (мс)
+                    <input id="rule-lock" type="number" min="100" max="3000" step="50" value="500">
+                </label>
+            </div>
+            <div class="checks">
+                <label><input id="rule-hold" type="checkbox" checked> Hold</label>
+                <label><input id="rule-180" type="checkbox" checked> Поворот 180°</label>
+                <label><input id="rule-harddrop" type="checkbox" checked> Hard Drop</label>
+                <label><input id="rule-public" type="checkbox" checked> Публичная комната</label>
+            </div>
+            <p class="form-error" id="create-room-error"></p>
+            <div class="modal-actions">
+                <button type="button" class="button secondary" data-close="create-room-dialog">Отмена</button>
+                <button type="submit" class="button primary" id="create-room-submit">Создать</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- INVITE DIALOG -->
+    <dialog id="invite-dialog" class="modal">
+        <h2>Приглашение в комнату</h2>
+        <p class="muted">Поделитесь кодом или ссылкой. Код: <strong id="invite-code" class="mono"></strong></p>
+        <div class="invite-url-row">
+            <input id="invite-url-input" type="text" readonly>
+            <button type="button" class="button secondary" id="copy-invite-btn">Копировать</button>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="button primary" data-close="invite-dialog">Готово</button>
+        </div>
+    </dialog>
+
+    <!-- SETTINGS DIALOG -->
+    <dialog id="settings-dialog" class="modal wide-modal">
+        <h2>Профиль и настройки</h2>
+        <label>Никнейм
+            <input id="set-nick" type="text" maxlength="20" placeholder="Ваш ник">
+        </label>
+        <h3>Управление (Handling)</h3>
+        <div class="slider-grid">
+            <label><span>DAS: <strong id="val-das">133</strong> мс</span><input id="set-das" type="range" min="0" max="300" step="1"></label>
+            <label><span>ARR: <strong id="val-arr">10</strong> мс</span><input id="set-arr" type="range" min="0" max="100" step="1"></label>
+            <label><span>SDF: <strong id="val-sdf">10×</strong></span><input id="set-sdf" type="range" min="2" max="40" step="1"></label>
+            <label><span>DCD: <strong id="val-dcd">16</strong> мс</span><input id="set-dcd" type="range" min="0" max="100" step="1"></label>
+        </div>
+        <h3>Звук и графика</h3>
+        <div class="slider-grid">
+            <label><span>Громкость: <strong id="val-vol">65</strong>%</span><input id="set-vol" type="range" min="0" max="100" step="1"></label>
+        </div>
+        <div class="checks">
+            <label><input id="set-muted" type="checkbox"> Без звука</label>
+            <label><input id="set-ghost" type="checkbox" checked> Тень фигуры (Ghost)</label>
+            <label><input id="set-grid" type="checkbox" checked> Сетка поля</label>
+            <label><input id="set-shake" type="checkbox" checked> Тряска экрана</label>
+            <label><input id="set-particles" type="checkbox" checked> Частицы</label>
+        </div>
+        <div class="panel-head">
+            <h3>Клавиши</h3>
+            <div class="preset-btns">
+                <button type="button" class="button secondary compact" id="preset-guideline">TETR.IO</button>
+                <button type="button" class="button secondary compact" id="preset-wasd">WASD</button>
+            </div>
+        </div>
+        <div id="keybinds-list" class="keybinds-list"></div>
+        <div class="modal-actions">
+            <button type="button" class="button primary" data-close="settings-dialog">Сохранить и закрыть</button>
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+    <script type="module" src="/main.js"></script>
+</body>
+</html>

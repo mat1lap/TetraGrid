@@ -1,0 +1,40 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':domain')
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.1.2')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.apache.tomcat.embed:tomcat-embed-websocket'
+
+    runtimeOnly 'com.h2database:h2'
+    testImplementation 'org.springframework:spring-test'
+}
+
+def webDir = rootProject.layout.projectDirectory.dir('web')
+def npm = System.getProperty('os.name').startsWith('Windows') ? 'npm.cmd' : 'npm'
+
+tasks.register('npmCi', Exec) {
+    workingDir = webDir.asFile
+    commandLine npm, 'ci', '--no-audit', '--no-fund'
+    inputs.files(webDir.file('package.json'), webDir.file('package-lock.json'))
+    outputs.dir(webDir.dir('node_modules'))
+}
+
+tasks.register('buildWeb', Exec) {
+    dependsOn tasks.named('npmCi')
+    workingDir = webDir.asFile
+    commandLine npm, 'run', 'build'
+    inputs.files(webDir.file('package.json'), webDir.file('tsconfig.json'), webDir.file('build.mjs'))
+    inputs.dir(webDir.dir('src'))
+    outputs.dir(webDir.dir('dist'))
+}
+
+tasks.named('processResources') {
+    dependsOn tasks.named('buildWeb')
+    from(webDir.dir('dist')) {
+        into 'static'
+    }
+}
